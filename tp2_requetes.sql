@@ -1,4 +1,3 @@
-tp2_requetes.sql
 USE tp_villes;
 
 -- 1. Villes dont la population est supérieure à 1,5 million d'habitants, classées par population décroissante
