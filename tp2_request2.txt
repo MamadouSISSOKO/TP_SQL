@@ -1,0 +1,72 @@
+USE tp_villes;
+
+-- 1. Top 10 des villes les plus peuplées en 2012
+SELECT ville_nom, ville_population_2012
+FROM villes_france_free
+ORDER BY ville_population_2012 DESC
+LIMIT 10;
+
+-- 2. Top 50 des villes ayant la plus faible superficie
+SELECT ville_nom, ville_surface
+FROM villes_france_free
+WHERE ville_surface IS NOT NULL
+ORDER BY ville_surface ASC
+LIMIT 50;
+
+-- 3. Départements d'outre-mer (numéro commençant par "97")
+SELECT departement_code, departement_nom
+FROM departement
+WHERE departement_code LIKE '97%';
+
+-- 4. Nom des 10 villes les plus peuplées en 2012 + nom du département associé
+SELECT v.ville_nom, d.departement_nom, v.ville_population_2012
+FROM villes_france_free v
+JOIN departement d ON v.ville_departement = d.departement_code
+ORDER BY v.ville_population_2012 DESC
+LIMIT 10;
+
+-- 5. Nom de chaque département, son code et le nombre de communes (tri décroissant)
+SELECT d.departement_nom, d.departement_code, COUNT(*) AS nb_communes
+FROM departement d
+LEFT JOIN villes_france_free v ON v.ville_departement = d.departement_code
+GROUP BY d.departement_code, d.departement_nom
+ORDER BY nb_communes DESC;
+
+-- 6. Top 10 des plus grands départements en superficie (somme des surfaces des villes)
+SELECT d.departement_nom, d.departement_code, SUM(v.ville_surface) AS superficie_totale
+FROM departement d
+JOIN villes_france_free v ON v.ville_departement = d.departement_code
+GROUP BY d.departement_code, d.departement_nom
+ORDER BY superficie_totale DESC
+LIMIT 10;
+
+-- 7. Compter le nombre de villes dont le nom commence par "Saint"
+SELECT COUNT(*) AS nb_villes_saint
+FROM villes_france_free
+WHERE ville_nom LIKE 'Saint%';
+
+-- 8. Villes dont le nom existe plusieurs fois, triées du plus utilisé au moins utilisé
+SELECT ville_nom, COUNT(*) AS nb_occurrences
+FROM villes_france_free
+GROUP BY ville_nom
+HAVING COUNT(*) > 1
+ORDER BY nb_occurrences DESC, ville_nom ASC;
+
+-- 9. Villes dont la superficie est supérieure à la superficie moyenne
+SELECT ville_nom, ville_surface
+FROM villes_france_free
+WHERE ville_surface > (SELECT AVG(ville_surface) FROM villes_france_free);
+
+-- 10. Départements possédant plus de 2 millions d'habitants (en 2012)
+SELECT d.departement_nom, d.departement_code, SUM(v.ville_population_2012) AS population_totale
+FROM departement d
+JOIN villes_france_free v ON v.ville_departement = d.departement_code
+GROUP BY d.departement_code, d.departement_nom
+HAVING SUM(v.ville_population_2012) > 2000000;
+
+-- 11. Remplacer les tirets par un espace pour les villes commençant par "SAINT-" (version majuscules)
+SET SQL_SAFE_UPDATES = 0;
+UPDATE villes_france_free
+SET ville_nom = REPLACE(UPPER(ville_nom), '-', ' ')
+WHERE UPPER(ville_nom) LIKE 'SAINT-%';
+SET SQL_SAFE_UPDATES = 1;
